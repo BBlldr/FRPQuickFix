@@ -97,7 +97,6 @@ class MainActivity : Activity() {
         }
     }
 
-    @Suppress("DEPRECATION")
     private fun executeFrpFix() {
         if (isExecuting) return
         isExecuting = true
@@ -106,7 +105,18 @@ class MainActivity : Activity() {
         Thread {
             try {
                 val command = "settings put global secure_frp_mode 0 && settings get global secure_frp_mode"
-                val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+                val newProcessMethod = Shizuku::class.java.getDeclaredMethod(
+                    "newProcess",
+                    Array<String>::class.java,
+                    Array<String>::class.java,
+                    String::class.java
+                ).apply { isAccessible = true }
+                val process = newProcessMethod.invoke(
+                    null,
+                    arrayOf("sh", "-c", command),
+                    null,
+                    null
+                ) as Process
 
                 val stdout = BufferedReader(InputStreamReader(process.inputStream)).use {
                     it.readText().trim()
